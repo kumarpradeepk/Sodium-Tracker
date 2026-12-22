@@ -29,6 +29,7 @@ struct RootView: View {
     @State private var displayedDay = Calendar.current.startOfDay(for: Date.now)
     @State private var pendingNotificationInvitation = false
     @State private var checkingNotificationInvitation = false
+    @State private var pendingDiscovery = false
 
     private var palette: PinchPalette {
         PinchPalette.resolve(PalettePick(rawValue: palettePick) ?? .ocean, dark: theme == "dark")
@@ -40,6 +41,9 @@ struct RootView: View {
 
     var body: some View {
         appLifecycle
+            .sheet(isPresented: Binding(get: { ui.discoveryOpen }, set: { ui.discoveryOpen = $0 })) {
+                SaltDiscoveryScreen().environment(\.pinch, palette)
+            }
             .task(id: notificationInvitationReady) {
                 guard notificationInvitationReady else { return }
                 try? await Task.sleep(for: .seconds(1))
@@ -141,7 +145,10 @@ struct RootView: View {
             if current > previous { pendingNotificationInvitation = true }
         }
         .onChange(of: hasOnboarded) { _, completed in
-            if completed { pendingNotificationInvitation = true }
+            if completed {
+                pendingNotificationInvitation = true
+                if pendingDiscovery { pendingDiscovery = false; ui.discoveryOpen = true }
+            }
         }
         .onChange(of: customFoods.count) { _, _ in publishWidgetSnapshot() }
         .onChange(of: goal) { _, _ in publishWidgetSnapshot() }
@@ -157,6 +164,10 @@ struct RootView: View {
             refreshDay()
         }
         .onOpenURL { url in
+            if SaltDiscoveryCampaign.accepts(url) {
+                if hasOnboarded { ui.discoveryOpen = true } else { pendingDiscovery = true }
+                return
+            }
             guard url.scheme == "sodiumtracker" else { return }
             if url.host == "paywall" { ui.payOpen = true }
         }
@@ -186,7 +197,7 @@ struct RootView: View {
     private var isDockHidden: Bool {
         ui.logOpen || ui.picked != nil || ui.qlOpen || ui.cfOpen
             || ui.calOpen || ui.notifCenterOpen || ui.showOnboarding || ui.payOpen
-            || ui.notificationPrompt != nil
+            || ui.notificationPrompt != nil || ui.discoveryOpen
     }
 
     private var dock: some View {

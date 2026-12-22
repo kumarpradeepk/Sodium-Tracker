@@ -127,6 +127,8 @@ struct TodayScreen: View {
                     .opacity(revealChips ? 1 : 0)
                     .offset(y: revealChips ? 0 : 12)
                     .scaleEffect(revealChips ? 1 : 0.97)
+                SaltDiscoveryInvitation()
+                    .padding(.top, 24)
                 loggedList
                     .padding(.top, 24)
             }

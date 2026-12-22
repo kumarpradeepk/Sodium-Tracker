@@ -61,6 +61,13 @@ struct SettingsScreen: View {
 
                 plusCard.padding(.top, 16)
 
+                Button { ui.discoveryOpen = true } label: {
+                    Label("The Salt Discovery", systemImage: "sparkles")
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(18)
+                }
+                .background(p.card, in: RoundedRectangle(cornerRadius: 20))
+                .padding(.top, 16)
+
                 SectionKicker(text: "DAILY SALT BUDGET")
                     .padding(.top, 18).padding(.bottom, 8)
                 budgetCard

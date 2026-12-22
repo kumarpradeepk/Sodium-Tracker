@@ -39,9 +39,10 @@ enum SodiumConverter {
     /// Sodium chloride is about 39.34% sodium by mass.
     static let sodiumMilligramsPerSaltGram = 393.4
 
-    static func sodiumMilligrams(from text: String, unit: SodiumInputUnit, locale: Locale = PinchLocalization.locale) -> Int? {
+    static func sodiumMilligrams(from text: String, unit: SodiumInputUnit, locale: Locale = PinchLocalization.locale, allowZero: Bool = false, requireWhole: Bool = false) -> Int? {
         guard let normalized = normalizedNumber(text, locale: locale),
-              let value = Double(normalized), value.isFinite, value > 0 else { return nil }
+              let value = Double(normalized), value.isFinite, value >= 0, (allowZero || value > 0) else { return nil }
+        guard !requireWhole || value.rounded() == value else { return nil }
         let milligrams: Double
         switch unit {
         case .sodiumMilligrams: milligrams = value

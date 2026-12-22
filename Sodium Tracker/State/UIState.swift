@@ -39,6 +39,7 @@ struct QuickAddRequest: Identifiable, Equatable {
 @Observable
 final class UIState {
     // MARK: Navigation
+    var discoveryOpen = false
     var tab: PinchTab = .today
     var tabDirection: CGFloat = 1
     var selOffset = 0                 // 0 = today, negative = days back (≥ -13)
